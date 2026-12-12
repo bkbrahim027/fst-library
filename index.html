@@ -1,0 +1,2541 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Files Platform — Abdelhamid Ibn Badis University</title>
+  <style>
+    :root {
+      --bg: #131124;
+      --overlay: linear-gradient(
+        135deg,
+        rgba(19, 17, 36, 0.72),
+        rgba(28, 22, 54, 0.64) 50%,
+        rgba(15, 12, 30, 0.76)
+      );
+      --surface: rgba(255, 255, 255, 0.93);
+      --surface-alt: rgba(241, 245, 249, 0.92);
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #7c3aed;
+      --primary-hover: #6d28d9;
+      --accent: #db2777;
+      --warm: #d97706;
+      --purple: #4f46e5;
+      --sticker-bg: #fef3c7;
+      --sticker-text: #92400e;
+      --border: rgba(148, 163, 184, 0.35);
+      --glow: rgba(124, 58, 237, 0.25);
+      --radius: 14px;
+      --shadow: 0 10px 28px rgba(9, 7, 22, 0.28);
+      --header-bg: rgba(19, 17, 36, 0.84);
+    }
+
+    body.dark {
+      --bg: #0b0917;
+      --overlay: linear-gradient(
+        135deg,
+        rgba(11, 9, 23, 0.78),
+        rgba(20, 15, 42, 0.72) 50%,
+        rgba(9, 7, 19, 0.82)
+      );
+      --surface: rgba(22, 19, 41, 0.88);
+      --surface-alt: rgba(35, 30, 64, 0.88);
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --primary: #8b5cf6;
+      --primary-hover: #7c3aed;
+      --accent: #f472b6;
+      --warm: #fbbf24;
+      --purple: #818cf8;
+      --sticker-bg: rgba(251, 191, 36, 0.16);
+      --sticker-text: #fbbf24;
+      --border: rgba(139, 92, 246, 0.28);
+      --glow: rgba(139, 92, 246, 0.35);
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      --header-bg: rgba(11, 9, 23, 0.86);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        var(--overlay),
+        url("240_F_886495385_XudXZcfZb7FqTwSWpDjwOEWfsol6Sw6e.jpg");
+      background-position: center;
+      background-size: cover;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+      color: var(--text);
+      line-height: 1.65;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.3s ease, color 0.3s ease;
+      overflow-x: hidden;
+    }
+
+    .ambient-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .floating-light-frame {
+      position: fixed;
+      inset: 18px;
+      border-radius: 26px;
+      padding: 1.5px;
+      background: linear-gradient(
+        135deg,
+        rgba(139, 92, 246, 0.48),
+        rgba(244, 114, 182, 0.12) 35%,
+        rgba(251, 191, 36, 0.34) 70%,
+        rgba(139, 92, 246, 0.48)
+      );
+      -webkit-mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+      z-index: 50;
+      opacity: 0.72;
+      animation: frameHoverFloat 9s ease-in-out infinite;
+    }
+
+    .light-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(75px);
+      opacity: 0.24;
+      will-change: transform;
+    }
+
+    .light-orb.orb-1 {
+      width: 340px;
+      height: 340px;
+      top: 10%;
+      inset-inline-start: -80px;
+      background: radial-gradient(circle, #8b5cf6, transparent 70%);
+      animation: orbDriftA 14s ease-in-out infinite;
+    }
+
+    .light-orb.orb-2 {
+      width: 300px;
+      height: 300px;
+      bottom: 12%;
+      inset-inline-end: -70px;
+      background: radial-gradient(circle, #ec4899, transparent 70%);
+      animation: orbDriftB 16s ease-in-out infinite;
+    }
+
+    header,
+    main,
+    footer {
+      position: relative;
+      z-index: 1;
+    }
+
+    main {
+      flex: 1;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes floatSlow {
+      0%, 100% {
+        transform: translateY(0px);
+      }
+      50% {
+        transform: translateY(-8px);
+      }
+    }
+
+    @keyframes frameHoverFloat {
+      0%, 100% {
+        transform: translate3d(0, 0, 0) scale(1);
+        opacity: 0.65;
+      }
+      50% {
+        transform: translate3d(0, -5px, 0) scale(1.003);
+        opacity: 0.92;
+      }
+    }
+
+    @keyframes orbDriftA {
+      0%, 100% {
+        transform: translate3d(0, 0, 0);
+      }
+      50% {
+        transform: translate3d(45px, 30px, 0);
+      }
+    }
+
+    @keyframes orbDriftB {
+      0%, 100% {
+        transform: translate3d(0, 0, 0);
+      }
+      50% {
+        transform: translate3d(-40px, -28px, 0);
+      }
+    }
+
+    @keyframes gradientShift {
+      0% {
+        background-position: 0% 50%;
+      }
+      50% {
+        background-position: 100% 50%;
+      }
+      100% {
+        background-position: 0% 50%;
+      }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% {
+        box-shadow: 0 0 15px rgba(139, 92, 246, 0.25);
+      }
+      50% {
+        box-shadow: 0 0 28px rgba(236, 72, 153, 0.45);
+      }
+    }
+
+    .scroll-progress {
+      position: fixed;
+      top: 0;
+      inset-inline-start: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--accent), var(--warm));
+      z-index: 9999;
+      transition: width 0.1s ease-out;
+    }
+
+    /* Header & University Logo */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--header-bg);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 72px;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: #ffffff;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      transition: transform 0.2s ease;
+    }
+
+    .brand:hover {
+      transform: scale(1.02);
+    }
+
+    .uni-logo-wrap {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: #ffffff;
+      padding: 3px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--primary);
+      box-shadow: 0 0 14px rgba(139, 92, 246, 0.45);
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .uni-logo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 50%;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.25;
+    }
+
+    .brand-sub {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: #cbd5e1;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, var(--primary), var(--accent), var(--primary));
+      background-size: 200% 200%;
+      animation: gradientShift 4s ease infinite;
+      color: #ffffff;
+      font-size: 0.78rem;
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-link {
+      color: #e2e8f0;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+      position: relative;
+      padding: 0.25rem 0;
+      transition: color 0.2s ease;
+    }
+
+    .nav-link::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      inset-inline-start: 0;
+      width: 0%;
+      height: 2px;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      transition: width 0.25s ease;
+    }
+
+    .nav-link:hover {
+      color: #f472b6;
+    }
+
+    .nav-link:hover::after {
+      width: 100%;
+    }
+
+    .lang-switcher {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(35, 30, 64, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.18rem;
+      gap: 0.15rem;
+    }
+
+    .lang-btn {
+      background: transparent;
+      border: none;
+      color: #e2e8f0;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 0.28rem 0.55rem;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .lang-btn:hover {
+      color: #ffffff;
+      background: rgba(139, 92, 246, 0.25);
+    }
+
+    .lang-btn.active {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #ffffff;
+    }
+
+    .btn {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.6rem 1.15rem;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-size: 0.92rem;
+      font-weight: 700;
+      font-family: inherit;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      background-size: 200% 200%;
+      animation: gradientShift 5s ease infinite;
+      color: #ffffff;
+      box-shadow: 0 4px 15px rgba(124, 58, 237, 0.35);
+    }
+
+    .btn-primary::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(
+        120deg,
+        transparent,
+        rgba(255, 255, 255, 0.35),
+        transparent
+      );
+      transition: left 0.5s ease;
+    }
+
+    .btn-primary:hover::before {
+      left: 130%;
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 6px 22px rgba(219, 39, 119, 0.45);
+    }
+
+    .btn-secondary {
+      background: var(--surface-alt);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--primary);
+      box-shadow: 0 4px 14px var(--glow);
+    }
+
+    .btn-admin-active {
+      background: linear-gradient(135deg, #d97706, #db2777);
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    .btn-sm {
+      padding: 0.42rem 0.8rem;
+      font-size: 0.85rem;
+    }
+
+    /* Role Banner */
+    .role-strip {
+      padding-top: 1.15rem;
+      animation: fadeSlideUp 0.5s ease-out both;
+    }
+
+    .role-box {
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-inline-start: 4px solid var(--primary);
+      border-radius: 12px;
+      padding: 0.65rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      font-size: 0.88rem;
+      box-shadow: var(--shadow);
+    }
+
+    .role-box.admin-mode {
+      border-inline-start-color: var(--warm);
+    }
+
+    .role-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.78rem;
+      background: var(--surface-alt);
+      color: var(--primary);
+      border: 1px solid var(--border);
+    }
+
+    .role-box.admin-mode .role-pill {
+      background: var(--sticker-bg);
+      color: var(--sticker-text);
+    }
+
+    /* Admin Console */
+    .admin-console {
+      display: none;
+      margin-bottom: 2rem;
+      animation: fadeSlideUp 0.45s ease-out both;
+    }
+
+    .admin-console.visible {
+      display: block;
+    }
+
+    .admin-card {
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--warm);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+    }
+
+    .admin-card h3 {
+      color: var(--warm);
+      font-size: 1.18rem;
+      font-weight: 900;
+      margin-bottom: 0.35rem;
+    }
+
+    .export-box {
+      margin-top: 1rem;
+      padding: 0.85rem;
+      border-radius: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8rem;
+      color: var(--text);
+      white-space: pre-wrap;
+      word-break: break-all;
+      display: none;
+    }
+
+    .export-box.visible {
+      display: block;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 1.75rem 0 2rem;
+      animation: fadeSlideUp 0.6s ease-out both;
+    }
+
+    .hero-banner {
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--primary);
+      border-radius: 18px;
+      padding: 1.75rem;
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: 1.5rem;
+      align-items: center;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .hero-banner:hover {
+      box-shadow: 0 14px 36px rgba(124, 58, 237, 0.25);
+    }
+
+    .uni-header-card {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.9rem;
+      border-radius: 12px;
+      margin-bottom: 0.9rem;
+    }
+
+    .uni-header-card img {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #ffffff;
+      padding: 2px;
+      border: 1.5px solid var(--primary);
+      object-fit: contain;
+    }
+
+    .uni-header-info {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.3;
+    }
+
+    .uni-header-info strong {
+      font-size: 0.92rem;
+      color: var(--primary);
+    }
+
+    .uni-header-info span {
+      font-size: 0.76rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .sticker-row {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.85rem;
+    }
+
+    .sticker {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      background: var(--sticker-bg);
+      color: var(--sticker-text);
+      font-size: 0.8rem;
+      font-weight: 800;
+      border: 1px solid rgba(217, 119, 6, 0.25);
+      transform: rotate(-1.5deg);
+      transition: transform 0.25s ease;
+    }
+
+    .sticker:nth-child(2) {
+      transform: rotate(1.5deg);
+    }
+
+    .sticker:hover {
+      transform: rotate(0deg) scale(1.06);
+    }
+
+    .hero h1 {
+      font-size: clamp(1.65rem, 3.4vw, 2.4rem);
+      line-height: 1.25;
+      margin-bottom: 0.75rem;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 900;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .stats-row {
+      display: flex;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.38rem 0.9rem;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--muted);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .stat-pill:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+    }
+
+    .hero-visual {
+      position: relative;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.25rem 1rem;
+      text-align: center;
+      animation: pulseGlow 4s ease-in-out infinite;
+    }
+
+    .hero-visual img {
+      width: 100%;
+      max-height: 210px;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto;
+      animation: floatSlow 4.5s ease-in-out infinite;
+    }
+
+    .corner-sticker {
+      position: absolute;
+      top: -10px;
+      inset-inline-start: 14px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      box-shadow: var(--shadow);
+      transform: rotate(-3deg);
+    }
+
+    /* Filter Bar */
+    .filters-card {
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 1.75rem;
+      animation: fadeSlideUp 0.7s ease-out both;
+    }
+
+    .filters-grid {
+      display: grid;
+      grid-template-columns: 1.6fr 1.1fr 1.1fr 0.9fr 1fr auto;
+      gap: 0.85rem;
+      align-items: end;
+    }
+
+    label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+      color: var(--muted);
+    }
+
+    input[type="search"],
+    input[type="text"],
+    input[type="url"],
+    input[type="password"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 0.65rem 0.85rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 0.95rem;
+      font-family: inherit;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--glow);
+    }
+
+    /* Section Headers */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.15rem;
+      flex-wrap: wrap;
+      padding: 0.65rem 1rem;
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-inline-start: 5px solid var(--primary);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      animation: fadeSlideUp 0.75s ease-out both;
+    }
+
+    .section-head h2 {
+      font-size: 1.32rem;
+      font-weight: 900;
+    }
+
+    .section-head.library-head {
+      border-inline-start-color: var(--primary);
+    }
+
+    .section-head.library-head h2 {
+      color: var(--primary);
+    }
+
+    .section-head.request-head {
+      border-inline-start-color: var(--accent);
+    }
+
+    .section-head.request-head h2 {
+      color: var(--accent);
+    }
+
+    .section-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.28rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .section-badge.library {
+      color: var(--primary);
+    }
+
+    .section-badge.request {
+      color: var(--accent);
+    }
+
+    .results-count {
+      font-size: 0.92rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.15rem;
+      margin-bottom: 3rem;
+    }
+
+    .resource-card {
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1rem;
+      animation: fadeSlideUp 0.45s ease-out both;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .resource-card:hover {
+      transform: translateY(-6px);
+      border-color: var(--primary);
+      box-shadow: 0 14px 32px var(--glow);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      color: var(--primary);
+      border: 1px solid var(--border);
+    }
+
+    .tag.exam {
+      color: var(--warm);
+    }
+
+    .tag.lesson {
+      color: var(--accent);
+    }
+
+    .fav-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.3rem 0.6rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 0.15s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .fav-btn:hover {
+      transform: scale(1.05);
+      border-color: var(--primary);
+    }
+
+    .fav-btn.saved {
+      background: rgba(139, 92, 246, 0.16);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .resource-title {
+      font-size: 1.1rem;
+      font-weight: 800;
+      margin-top: 0.5rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .resource-meta {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .resource-desc {
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .card-footer-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .delete-res-btn {
+      background: transparent;
+      border: 1px solid rgba(220, 38, 38, 0.35);
+      color: #dc2626;
+      border-radius: 8px;
+      padding: 0.35rem 0.65rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      display: none;
+    }
+
+    body.admin-authenticated .delete-res-btn {
+      display: inline-flex;
+      align-items: center;
+    }
+
+    body.dark .delete-res-btn {
+      color: #f87171;
+      border-color: rgba(248, 113, 113, 0.35);
+    }
+
+    .empty-state {
+      position: relative;
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 2.5rem 1.5rem;
+      text-align: center;
+      color: var(--muted);
+      grid-column: 1 / -1;
+      animation: fadeSlideUp 0.5s ease-out both;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .empty-state:hover {
+      border-color: var(--primary);
+      box-shadow: 0 12px 30px var(--glow);
+    }
+
+    .empty-state img {
+      width: 110px;
+      height: 110px;
+      object-fit: contain;
+      margin: 0 auto 0.75rem;
+      display: block;
+      animation: floatSlow 4s ease-in-out infinite;
+    }
+
+    .empty-state h3 {
+      color: var(--primary);
+      font-size: 1.18rem;
+      font-weight: 800;
+      margin-bottom: 0.45rem;
+    }
+
+    .empty-state p {
+      max-width: 520px;
+      margin: 0 auto;
+      font-size: 0.95rem;
+    }
+
+    /* Request / Suggestion Section */
+    .request-section {
+      margin-bottom: 3.5rem;
+      animation: fadeSlideUp 0.85s ease-out both;
+    }
+
+    .request-layout {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    .panel-card {
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .panel-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 32px var(--glow);
+    }
+
+    .panel-card.send-panel {
+      border-top: 4px solid var(--accent);
+    }
+
+    .panel-card.log-panel {
+      border-top: 4px solid var(--purple);
+    }
+
+    .panel-card h3 {
+      font-size: 1.18rem;
+      font-weight: 800;
+      margin-bottom: 0.35rem;
+    }
+
+    .panel-card.send-panel h3 {
+      color: var(--accent);
+    }
+
+    .panel-card.log-panel h3 {
+      color: var(--purple);
+    }
+
+    .panel-subtitle {
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin-bottom: 1.25rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.9rem;
+    }
+
+    .form-full {
+      grid-column: 1 / -1;
+    }
+
+    .form-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-top: 0.35rem;
+    }
+
+    .status-msg {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--primary);
+      min-height: 1.4em;
+    }
+
+    .status-msg.error {
+      color: #dc2626;
+    }
+
+    body.dark .status-msg.error {
+      color: #f87171;
+    }
+
+    .requests-list {
+      list-style: none;
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .request-item {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem;
+      animation: fadeSlideUp 0.35s ease-out both;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .request-item:hover {
+      border-color: var(--purple);
+    }
+
+    .request-item-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.3rem;
+      flex-wrap: wrap;
+    }
+
+    .request-item-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .request-item-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .request-item-note {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-top: 0.35rem;
+    }
+
+    .remove-req-btn {
+      background: transparent;
+      border: none;
+      color: #dc2626;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      display: none;
+    }
+
+    body.admin-authenticated .remove-req-btn {
+      display: inline-block;
+    }
+
+    #clearRequestsBtn {
+      display: none;
+    }
+
+    body.admin-authenticated #clearRequestsBtn {
+      display: inline-flex;
+    }
+
+    body.dark .remove-req-btn {
+      color: #f87171;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1.75rem 0;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .footer-inner img {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #ffffff;
+      padding: 2px;
+      border: 1px solid var(--primary);
+      object-fit: contain;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+
+    @media (max-width: 1080px) {
+      .filters-grid {
+        grid-template-columns: 1fr 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 960px) {
+      .hero-banner {
+        grid-template-columns: 1fr;
+      }
+
+      .request-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .floating-light-frame {
+        inset: 8px;
+        border-radius: 18px;
+      }
+
+      .filters-grid,
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-layer" aria-hidden="true">
+    <span class="light-orb orb-1"></span>
+    <span class="light-orb orb-2"></span>
+  </div>
+  <div class="floating-light-frame" aria-hidden="true"></div>
+  <div class="scroll-progress" id="scrollProgress"></div>
+
+  <header>
+    <div class="container nav">
+      <a href="#" class="brand">
+        <span class="uni-logo-wrap" title="Université Abdelhamid Ibn Badis - Mostaganem">
+          <img
+            src="logo-umab.png"
+            data-fallback="true"
+            alt="Abdelhamid Ibn Badis University Mostaganem Logo"
+          />
+        </span>
+        <span class="brand-text">
+          <span data-i18n="brandName">Abdelhamid Ibn Badis University</span>
+          <span class="brand-sub">Université Abdelhamid Ibn Badis — Mostaganem</span>
+        </span>
+        <span class="brand-badge" data-i18n="cityBadge">Mostaganem</span>
+      </a>
+
+      <div class="nav-actions">
+        <a href="#resources-section" class="nav-link" data-i18n="navLibrary">Library</a>
+        <a href="#request-section" class="nav-link" data-i18n="navRequest">Request / Suggest</a>
+
+        <div class="lang-switcher" role="group" aria-label="Language Switcher">
+          <button type="button" class="lang-btn" data-lang="ar">عربية</button>
+          <button type="button" class="lang-btn" data-lang="fr">Français</button>
+          <button type="button" class="lang-btn active" data-lang="en">English</button>
+        </div>
+
+        <button id="favFilterBtn" type="button" class="btn btn-secondary btn-sm">Favorites (0)</button>
+        <button id="themeToggle" type="button" class="btn btn-secondary btn-sm">Dark Mode</button>
+        <button id="adminAuthBtn" type="button" class="btn btn-secondary btn-sm">Admin Login</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="role-strip container">
+      <div class="role-box" id="roleBox">
+        <div style="display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;">
+          <span class="role-pill" id="roleBadge">👤 Visitor Mode</span>
+          <span id="rolePermissionsText" style="color: var(--muted);">
+            Visitors can only view, download, save favorites, and request files.
+          </span>
+        </div>
+        <span id="adminNotice" class="status-msg"></span>
+      </div>
+    </div>
+
+    <section id="adminConsole" class="admin-console container">
+      <div class="admin-card">
+        <h3 data-i18n="adminPanelTitle">Admin Control — Publish & Manage Files</h3>
+        <p class="panel-subtitle" data-i18n="adminPanelSubtitle">
+          As an administrator, you can publish new course files, delete entries, and manage student requests.
+        </p>
+
+        <form id="addResourceForm" class="form-grid" novalidate>
+          <div>
+            <label for="admTitle" data-i18n="admTitleLabel">File Title</label>
+            <input id="admTitle" type="text" required />
+          </div>
+
+          <div>
+            <label for="admModule" data-i18n="reqModuleLabel">Module Name</label>
+            <input id="admModule" type="text" required />
+          </div>
+
+          <div>
+            <label for="admSpecialty" data-i18n="specialtyLabel">Major / Department</label>
+            <select id="admSpecialty">
+              <option value="هندسة كهربائية" data-i18n="specElec">Electrical Engineering (Génie Électrique)</option>
+              <option value="هندسة مدنية" data-i18n="specCivil">Civil Engineering (Génie Civil)</option>
+              <option value="هندسة ميكانيكية" data-i18n="specMech">Mechanical Engineering (Génie Mécanique)</option>
+              <option value="هندسة الطرائق" data-i18n="specProc">Process Engineering (Génie des Procédés)</option>
+              <option value="علوم وتكنولوجيا ST" data-i18n="specST">Science and Technology (ST)</option>
+              <option value="هندسة معمارية" data-i18n="specArch">Architecture</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="admLevel" data-i18n="levelLabel">Level / Track</label>
+            <select id="admLevel">
+              <optgroup label="Bachelor & Master Track (LMD)" data-i18n-label="grpLmd">
+                <option value="L1" data-i18n="lvlL1">L1 — 1st Year Bachelor</option>
+                <option value="L2" data-i18n="lvlL2">L2 — 2nd Year Bachelor</option>
+                <option value="L3" data-i18n="lvlL3">L3 — 3rd Year Bachelor</option>
+                <option value="M1" data-i18n="lvlM1">M1 — 1st Year Master</option>
+                <option value="M2" data-i18n="lvlM2">M2 — 2nd Year Master</option>
+              </optgroup>
+              <optgroup label="Engineering Track (Ingénieur)" data-i18n-label="grpIng">
+                <option value="Ingénieur 1re année" data-i18n="lvlIng1">1st Year Engineering (Ingénieur)</option>
+                <option value="Ingénieur 2e année" data-i18n="lvlIng2">2nd Year Engineering (Ingénieur)</option>
+                <option value="Ingénieur 3e année" data-i18n="lvlIng3">3rd Year Engineering (Ingénieur)</option>
+                <option value="Ingénieur 4e année" data-i18n="lvlIng4">4th Year Engineering (Ingénieur)</option>
+                <option value="Ingénieur 5e année" data-i18n="lvlIng5">5th Year Engineering (Ingénieur)</option>
+              </optgroup>
+            </select>
+          </div>
+
+          <div>
+            <label for="admSemester" data-i18n="semesterLabel">Semester</label>
+            <select id="admSemester">
+              <optgroup label="Bachelor Semesters" data-i18n-label="grpLicence">
+                <option value="L S1">L S1</option>
+                <option value="L S2">L S2</option>
+                <option value="L S3">L S3</option>
+                <option value="L S4">L S4</option>
+                <option value="L S5">L S5</option>
+                <option value="L S6">L S6</option>
+              </optgroup>
+              <optgroup label="Master Semesters" data-i18n-label="grpMaster">
+                <option value="M S1">M S1</option>
+                <option value="M S2">M S2</option>
+                <option value="M S3">M S3</option>
+                <option value="M S4">M S4</option>
+              </optgroup>
+            </select>
+          </div>
+
+          <div>
+            <label for="admType" data-i18n="typeLabel">File Type</label>
+            <select id="admType">
+              <option value="درس" data-i18n="typeLesson">Lecture (Cours)</option>
+              <option value="امتحان" data-i18n="typeExam">Exam / Test</option>
+              <option value="أعمال موجهة" data-i18n="typeTd">Tutorials & Labs (TD / TP)</option>
+              <option value="ملخص" data-i18n="typeSummary">Summary / Handout</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="admYear" data-i18n="admYearLabel">Academic Year</label>
+            <input id="admYear" type="text" placeholder="2025/2026" value="2025/2026" required />
+          </div>
+
+          <div>
+            <label for="admUrl" data-i18n="admUrlLabel">File URL (Drive / PDF)</label>
+            <input id="admUrl" type="url" placeholder="https://..." required />
+          </div>
+
+          <div class="form-full">
+            <label for="admDesc" data-i18n="admDescLabel">Short Description</label>
+            <textarea id="admDesc" rows="2" required></textarea>
+          </div>
+
+          <div class="form-full form-actions">
+            <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
+              <button type="submit" class="btn btn-primary" data-i18n="publishBtn">Publish File</button>
+              <button id="exportDataBtn" type="button" class="btn btn-secondary" data-i18n="exportCodeBtn">Export resourcesData Code</button>
+            </div>
+            <span id="adminStatus" class="status-msg" aria-live="polite"></span>
+          </div>
+        </form>
+
+        <div id="exportBox" class="export-box"></div>
+      </div>
+    </section>
+
+    <section class="hero">
+      <div class="container">
+        <div class="hero-banner">
+          <div>
+            <div class="uni-header-card">
+              <img
+                src="logo-umab.png"
+                data-fallback="true"
+                alt="Abdelhamid Ibn Badis University Logo"
+              />
+              <div class="uni-header-info">
+                <strong data-i18n="uniCardTitle">Abdelhamid Ibn Badis University — Mostaganem</strong>
+                <span>UNIVERSITÉ ABDELHAMID IBN BADIS DE MOSTAGANEM (UMAB)</span>
+              </div>
+            </div>
+
+            <div class="sticker-row">
+              <span class="sticker" data-i18n="stickerStudy">📌 Study Hub</span>
+              <span class="sticker" data-i18n="stickerStem">⚡ Engineering & Science</span>
+              <span class="sticker">🎓 L S1 → M S4</span>
+            </div>
+            <h1 data-i18n="heroTitle">University Lectures, Exams & Course Files Platform</h1>
+            <p data-i18n="heroDesc">
+              A digital hub for Abdelhamid Ibn Badis University students to browse and download lectures, tutorials (TD/TP), and past exams by major, level, semester, and file type.
+            </p>
+            <div class="stats-row">
+              <span class="stat-pill" id="totalResourcesPill">Published files: 0</span>
+              <span class="stat-pill" data-i18n="licenceSemesters">Bachelor Semesters: L S1 – L S6</span>
+              <span class="stat-pill" data-i18n="masterSemesters">Master Semesters: M S1 – M S4</span>
+            </div>
+          </div>
+
+          <div class="hero-visual">
+            <span class="corner-sticker">UMAB • Mostaganem</span>
+            <img
+              src="logo-umab.png"
+              data-fallback-hero="true"
+              alt="Abdelhamid Ibn Badis University Mostaganem Logo"
+            />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="resources-section" class="container">
+      <div class="filters-card">
+        <div class="filters-grid">
+          <div>
+            <label for="searchInput" data-i18n="searchLabel">Search by module or title</label>
+            <input
+              id="searchInput"
+              type="search"
+              data-i18n-placeholder="searchPlaceholder"
+              placeholder="Search for a module, lecture, or exam..."
+            />
+          </div>
+
+          <div>
+            <label for="specialtySelect" data-i18n="specialtyLabel">Major / Department</label>
+            <select id="specialtySelect">
+              <option value="all" data-i18n="allSpecialties">All Majors</option>
+              <option value="هندسة كهربائية" data-i18n="specElec">Electrical Engineering (Génie Électrique)</option>
+              <option value="هندسة مدنية" data-i18n="specCivil">Civil Engineering (Génie Civil)</option>
+              <option value="هندسة ميكانيكية" data-i18n="specMech">Mechanical Engineering (Génie Mécanique)</option>
+              <option value="هندسة الطرائق" data-i18n="specProc">Process Engineering (Génie des Procédés)</option>
+              <option value="علوم وتكنولوجيا ST" data-i18n="specST">Science and Technology (ST)</option>
+              <option value="هندسة معمارية" data-i18n="specArch">Architecture</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="levelSelect" data-i18n="levelLabel">Level / Track</label>
+            <select id="levelSelect">
+              <option value="all" data-i18n="allLevels">All Levels</option>
+              <optgroup label="Bachelor & Master Track (LMD)" data-i18n-label="grpLmd">
+                <option value="L1" data-i18n="lvlL1">L1 — 1st Year Bachelor</option>
+                <option value="L2" data-i18n="lvlL2">L2 — 2nd Year Bachelor</option>
+                <option value="L3" data-i18n="lvlL3">L3 — 3rd Year Bachelor</option>
+                <option value="M1" data-i18n="lvlM1">M1 — 1st Year Master</option>
+                <option value="M2" data-i18n="lvlM2">M2 — 2nd Year Master</option>
+              </optgroup>
+              <optgroup label="Engineering Track (Ingénieur)" data-i18n-label="grpIng">
+                <option value="Ingénieur 1re année" data-i18n="lvlIng1">1st Year Engineering (Ingénieur)</option>
+                <option value="Ingénieur 2e année" data-i18n="lvlIng2">2nd Year Engineering (Ingénieur)</option>
+                <option value="Ingénieur 3e année" data-i18n="lvlIng3">3rd Year Engineering (Ingénieur)</option>
+                <option value="Ingénieur 4e année" data-i18n="lvlIng4">4th Year Engineering (Ingénieur)</option>
+                <option value="Ingénieur 5e année" data-i18n="lvlIng5">5th Year Engineering (Ingénieur)</option>
+              </optgroup>
+            </select>
+          </div>
+
+          <div>
+            <label for="semesterSelect" data-i18n="semesterLabel">Semester</label>
+            <select id="semesterSelect">
+              <option value="all" data-i18n="allSemesters">All Semesters</option>
+              <optgroup label="Bachelor Semesters" data-i18n-label="grpLicence">
+                <option value="L S1">L S1</option>
+                <option value="L S2">L S2</option>
+                <option value="L S3">L S3</option>
+                <option value="L S4">L S4</option>
+                <option value="L S5">L S5</option>
+                <option value="L S6">L S6</option>
+              </optgroup>
+              <optgroup label="Master Semesters" data-i18n-label="grpMaster">
+                <option value="M S1">M S1</option>
+                <option value="M S2">M S2</option>
+                <option value="M S3">M S3</option>
+                <option value="M S4">M S4</option>
+              </optgroup>
+            </select>
+          </div>
+
+          <div>
+            <label for="typeSelect" data-i18n="typeLabel">File Type</label>
+            <select id="typeSelect">
+              <option value="all" data-i18n="allTypes">All Types</option>
+              <option value="درس" data-i18n="typeLesson">Lecture (Cours)</option>
+              <option value="امتحان" data-i18n="typeExam">Exam / Test</option>
+              <option value="أعمال موجهة" data-i18n="typeTd">Tutorials & Labs (TD / TP)</option>
+              <option value="ملخص" data-i18n="typeSummary">Summary / Handout</option>
+            </select>
+          </div>
+
+          <div>
+            <button id="resetFiltersBtn" type="button" class="btn btn-secondary" data-i18n="resetBtn">Reset</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-head library-head">
+        <h2 data-i18n="libraryTitle">University Library — Lectures & Exams</h2>
+        <div style="display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap;">
+          <span class="section-badge library" data-i18n="libraryBadge">📚 File Directory</span>
+          <span id="resultsCount" class="results-count">0 files available right now</span>
+        </div>
+      </div>
+
+      <div id="cardsGrid" class="cards-grid"></div>
+    </section>
+
+    <section id="request-section" class="container request-section">
+      <div class="section-head request-head">
+        <h2 data-i18n="requestSectionTitle">Student File Requests & Suggestions</h2>
+        <div style="display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap;">
+          <span class="section-badge request" data-i18n="requestBadge">✉️ Contact & Contribute</span>
+          <span class="sticker" data-i18n="shareSticker">Share your request</span>
+        </div>
+      </div>
+
+      <div class="request-layout">
+        <div class="panel-card send-panel">
+          <h3 data-i18n="formTitle">Request or Contribution Form</h3>
+          <p class="panel-subtitle" data-i18n="formSubtitle">
+            Looking for a past exam or lecture, or have a link to share? Send it here.
+          </p>
+
+          <form id="requestForm" class="form-grid" novalidate>
+            <div>
+              <label for="reqKind" data-i18n="reqKindLabel">Request Type</label>
+              <select id="reqKind">
+                <option value="طلب ملف غير متوفر" data-i18n="kindMissing">Request missing file</option>
+                <option value="مساهمة بملف / رابط" data-i18n="kindContribute">Contribute file / link</option>
+                <option value="اقتراح تحسين المنصة" data-i18n="kindSuggest">Platform improvement suggestion</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="reqSpecialty" data-i18n="specialtyLabel">Major / Department</label>
+              <select id="reqSpecialty">
+                <option value="هندسة كهربائية" data-i18n="specElec">Electrical Engineering (Génie Électrique)</option>
+                <option value="هندسة مدنية" data-i18n="specCivil">Civil Engineering (Génie Civil)</option>
+                <option value="هندسة ميكانيكية" data-i18n="specMech">Mechanical Engineering (Génie Mécanique)</option>
+                <option value="هندسة الطرائق" data-i18n="specProc">Process Engineering (Génie des Procédés)</option>
+                <option value="علوم وتكنولوجيا ST" data-i18n="specST">Science and Technology (ST)</option>
+                <option value="هندسة معمارية" data-i18n="specArch">Architecture</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="reqLevel" data-i18n="levelLabel">Level / Track</label>
+              <select id="reqLevel">
+                <optgroup label="Bachelor & Master Track (LMD)" data-i18n-label="grpLmd">
+                  <option value="L1" data-i18n="lvlL1">L1 — 1st Year Bachelor</option>
+                  <option value="L2" data-i18n="lvlL2">L2 — 2nd Year Bachelor</option>
+                  <option value="L3" data-i18n="lvlL3">L3 — 3rd Year Bachelor</option>
+                  <option value="M1" data-i18n="lvlM1">M1 — 1st Year Master</option>
+                  <option value="M2" data-i18n="lvlM2">M2 — 2nd Year Master</option>
+                </optgroup>
+                <optgroup label="Engineering Track (Ingénieur)" data-i18n-label="grpIng">
+                  <option value="Ingénieur 1re année" data-i18n="lvlIng1">1st Year Engineering (Ingénieur)</option>
+                  <option value="Ingénieur 2e année" data-i18n="lvlIng2">2nd Year Engineering (Ingénieur)</option>
+                  <option value="Ingénieur 3e année" data-i18n="lvlIng3">3rd Year Engineering (Ingénieur)</option>
+                  <option value="Ingénieur 4e année" data-i18n="lvlIng4">4th Year Engineering (Ingénieur)</option>
+                  <option value="Ingénieur 5e année" data-i18n="lvlIng5">5th Year Engineering (Ingénieur)</option>
+                </optgroup>
+              </select>
+            </div>
+
+            <div>
+              <label for="reqSemester" data-i18n="semesterLabel">Semester</label>
+              <select id="reqSemester">
+                <optgroup label="Bachelor Semesters" data-i18n-label="grpLicence">
+                  <option value="L S1">L S1</option>
+                  <option value="L S2">L S2</option>
+                  <option value="L S3">L S3</option>
+                  <option value="L S4">L S4</option>
+                  <option value="L S5">L S5</option>
+                  <option value="L S6">L S6</option>
+                </optgroup>
+                <optgroup label="Master Semesters" data-i18n-label="grpMaster">
+                  <option value="M S1">M S1</option>
+                  <option value="M S2">M S2</option>
+                  <option value="M S3">M S3</option>
+                  <option value="M S4">M S4</option>
+                </optgroup>
+              </select>
+            </div>
+
+            <div class="form-full">
+              <label for="reqModule" data-i18n="reqModuleLabel">Module Name</label>
+              <input
+                id="reqModule"
+                type="text"
+                data-i18n-placeholder="reqModulePlaceholder"
+                placeholder="e.g., Strength of Materials, Electrical Machines..."
+                required
+              />
+            </div>
+
+            <div class="form-full">
+              <label for="reqDetails" data-i18n="reqDetailsLabel">Request details or file link (optional)</label>
+              <textarea
+                id="reqDetails"
+                rows="3"
+                data-i18n-placeholder="reqDetailsPlaceholder"
+                placeholder="Specify the exam name, academic year, or paste a Google Drive link..."
+                required
+              ></textarea>
+            </div>
+
+            <div class="form-full form-actions">
+              <button type="submit" class="btn btn-primary" data-i18n="submitBtn">Submit Request</button>
+              <span id="requestStatus" class="status-msg" aria-live="polite"></span>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel-card log-panel">
+          <div class="card-top" style="margin-bottom: 0.4rem;">
+            <h3 data-i18n="logTitle">Your Logged Requests</h3>
+            <button id="clearRequestsBtn" type="button" class="btn btn-secondary btn-sm" data-i18n="clearAllBtn">Clear All</button>
+          </div>
+          <p class="panel-subtitle" data-i18n="logSubtitle">Requests you submit are saved locally in your browser.</p>
+          <ul id="requestsList" class="requests-list"></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <img
+        src="logo-umab.png"
+        data-fallback="true"
+        alt="Abdelhamid Ibn Badis University Logo"
+      />
+      <p><span data-i18n="footerText">Student Platform — Abdelhamid Ibn Badis University (Mostaganem)</span> • © <span id="year"></span></p>
+    </div>
+  </footer>
+
+  <script>
+    // يمكنك تعديل رمز المسؤول هنا حسب رغبتك
+    const ADMIN_PASSCODE = "UMAB-ADMIN-2026";
+    const ADMIN_AUTH_KEY = "ukam_admin_session_v1";
+    const RESOURCES_KEY = "ukam_published_resources_v1";
+
+    const DEFAULT_RESOURCES = [];
+
+    let resourcesData = JSON.parse(localStorage.getItem(RESOURCES_KEY) || "null");
+    if (!Array.isArray(resourcesData)) {
+      resourcesData = [...DEFAULT_RESOURCES];
+    }
+
+    function saveResources() {
+      localStorage.setItem(RESOURCES_KEY, JSON.stringify(resourcesData));
+    }
+
+    const TRANSLATIONS = {
+      ar: {
+        pageTitle: "منصة ملفات الطلبة — جامعة عبد الحميد بن باديس",
+        brandName: "جامعة عبد الحميد بن باديس",
+        cityBadge: "مستغانم",
+        navLibrary: "المكتبة",
+        navRequest: "طلب ملف / اقتراح",
+        themeDark: "الوضع الليلي",
+        themeLight: "الوضع النهاري",
+        adminLoginBtn: "دخول المسؤول",
+        adminLogoutBtn: "خروج المسؤول",
+        visitorBadge: "👤 وضع الزائر",
+        visitorDesc: "للزوار صلاحية مشاهدة وتحميل الملفات وحفظ المفضلة وإرسال الطلبات فقط.",
+        adminBadge: "🛡️ وضع المسؤول (صلاحية كاملة)",
+        adminDesc: "بصفتك مسؤولاً، يمكنك نشر وحذف الملفات وإدارة طلبات الطلبة.",
+        adminPanelTitle: "لوحة المسؤول — نشر وإدارة الملفات",
+        adminPanelSubtitle: "بصفتك مسؤولاً، يمكنك إضافة ملفات جديدة، حذف الملفات، وإدارة سجل الطلبات.",
+        admTitleLabel: "عنوان الملف",
+        admYearLabel: "السنة الجامعية",
+        admUrlLabel: "رابط الملف (Drive / PDF)",
+        admDescLabel: "وصف مختصر",
+        publishBtn: "نشر الملف",
+        exportCodeBtn: "تصدير كود resourcesData",
+        deleteFileBtn: "حذف",
+        promptPasscode: "أدخل رمز المسؤول للوصول إلى صلاحيات الإدارة:",
+        wrongPasscode: "رمز المسؤول غير صحيح.",
+        adminLoggedIn: "تم تفعيل وضع المسؤول.",
+        adminLoggedOut: "تمت العودة إلى وضع الزائر.",
+        filePublished: "تم نشر الملف وإضافته إلى المكتبة.",
+        fileDeleted: "تم حذف الملف من المكتبة.",
+        errAdminFields: "يرجى تعبئة جميع حقول الملف بشكل صحيح.",
+        favBtn: (count) => `المفضلة (${count})`,
+        favAllBtn: (count) => `عرض الكل (${count} مفضلة)`,
+        uniCardTitle: "جامعة عبد الحميد بن باديس — مستغانم",
+        stickerStudy: "📌 ركن الدراسة",
+        stickerStem: "⚡ هندسة وعلوم",
+        heroTitle: "منصة الدروس والامتحانات والملفات الجامعية",
+        heroDesc: "فضاء رقمي مخصص لطلاب جامعة عبد الحميد بن باديس لتصفح وتحميل المحاضرات، الأعمال الموجهة، والامتحانات السابقة حسب التخصص، المستوى الدراسي، الفصل/السداسي، ونوع الملف.",
+        publishedCount: (n) => `الملفات المنشورة: ${n}`,
+        licenceSemesters: "فصول الليسانس: L S1 – L S6",
+        masterSemesters: "فصول الماستر: M S1 – M S4",
+        searchLabel: "بحث باسم المقياس أو العنوان",
+        searchPlaceholder: "ابحث عن مقياس، درس، أو امتحان...",
+        specialtyLabel: "التخصص / القسم",
+        allSpecialties: "جميع التخصصات",
+        specElec: "هندسة كهربائية (Génie Électrique)",
+        specCivil: "هندسة مدنية (Génie Civil)",
+        specMech: "هندسة ميكانيكية (Génie Mécanique)",
+        specProc: "هندسة الطرائق (Génie des Procédés)",
+        specST: "علوم وتكنولوجيا (ST)",
+        specArch: "هندسة معمارية (Architecture)",
+        levelLabel: "المستوى / الطور",
+        allLevels: "جميع المستويات",
+        grpLmd: "طور الليسانس والماستر (LMD)",
+        grpIng: "طور المهندس (Ingénieur)",
+        lvlL1: "L1 — السنة الأولى ليسانس",
+        lvlL2: "L2 — السنة الثانية ليسانس",
+        lvlL3: "L3 — السنة الثالثة ليسانس",
+        lvlM1: "M1 — السنة الأولى ماستر",
+        lvlM2: "M2 — السنة الثانية ماستر",
+        lvlIng1: "السنة الأولى مهندس (Ingénieur 1re année)",
+        lvlIng2: "السنة الثانية مهندس (Ingénieur 2e année)",
+        lvlIng3: "السنة الثالثة مهندس (Ingénieur 3e année)",
+        lvlIng4: "السنة الرابعة مهندس (Ingénieur 4e année)",
+        lvlIng5: "السنة الخامسة مهندس (Ingénieur 5e année)",
+        semesterLabel: "الفصل / السداسي",
+        allSemesters: "جميع الفصول",
+        grpLicence: "فصول الليسانس (Licence)",
+        grpMaster: "فصول الماستر (Master)",
+        typeLabel: "نوع الملف",
+        allTypes: "جميع الأنواع",
+        typeLesson: "درس (Cours)",
+        typeExam: "امتحان / اختبار",
+        typeTd: "أعمال موجهة (TD / TP)",
+        typeSummary: "ملخص / مطبوعة",
+        resetBtn: "إعادة ضبط",
+        libraryTitle: "المكتبة الجامعية — الدروس والامتحانات",
+        libraryBadge: "📚 فهرس الملفات",
+        availableZero: "0 ملف متاح حالياً",
+        showingCount: (f, t) => `عرض ${f} من أصل ${t} ملف`,
+        emptyTitle: "المكتبة جاهزة — لم يتم رفع ملفات بعد",
+        emptyDesc: "تم تجهيز واجهة المنصة بالكامل. ستظهر هنا الدروس، الأعمال الموجهة، والامتحانات فور إضافتها بواسطة المسؤول، ويمكنك طلب أي ملف من القسم أدناه.",
+        noMatchTitle: "لا توجد نتائج مطابقة",
+        noMatchDesc: "جرّب تعديل كلمات البحث أو إعادة ضبط خيارات التصفية.",
+        savedLabel: "★ محفوظ",
+        saveLabel: "☆ حفظ",
+        specialtyPrefix: "التخصص",
+        modulePrefix: "المقياس",
+        generalLabel: "عام",
+        openFileBtn: "تحميل / فتح",
+        requestSectionTitle: "طلب ملفات واقتراحات الطلبة",
+        requestBadge: "✉️ تواصل ومساهمة",
+        shareSticker: "شاركنا طلبك",
+        formTitle: "نموذج إرسال طلب أو مساهمة",
+        formSubtitle: "هل تبحث عن امتحان سابق أو درس لمقياس معين، أو لديك رابط لملف ترغب في مشاركته؟ أرسله هنا.",
+        reqKindLabel: "نوع الطلب",
+        kindMissing: "طلب ملف غير متوفر",
+        kindContribute: "مساهمة بملف / رابط",
+        kindSuggest: "اقتراح تحسين المنصة",
+        reqModuleLabel: "اسم المقياس",
+        reqModulePlaceholder: "مثال: مقاومة المواد، آلات كهربائية، طرائق...",
+        reqDetailsLabel: "تفاصيل الطلب أو رابط الملف (اختياري)",
+        reqDetailsPlaceholder: "اكتب اسم الامتحان، السنة الجامعية، أو ضع رابط Google Drive للمساهمة...",
+        submitBtn: "إرسال الطلب",
+        logTitle: "سجل طلباتك المسجلة",
+        clearAllBtn: "مسح الكل",
+        logSubtitle: "تُحفظ الطلبات التي ترسلها هنا في متصفحك للمتابعة.",
+        noRequests: "لا توجد طلبات مسجلة حالياً.",
+        deleteBtn: "حذف",
+        errMissingFields: "يرجى إدخال اسم المقياس وتفاصيل الطلب.",
+        msgSentSuccess: "تم تسجيل طلبك بنجاح.",
+        msgCleared: "تم مسح سجل الطلبات.",
+        footerText: "منصة طلابية — جامعة عبد الحميد بن باديس (مستغانم)",
+        locale: "ar-DZ"
+      },
+      fr: {
+        pageTitle: "Plateforme des Fichiers Étudiants — Université Abdelhamid Ibn Badis",
+        brandName: "Université Abdelhamid Ibn Badis",
+        cityBadge: "Mostaganem",
+        navLibrary: "Bibliothèque",
+        navRequest: "Demande / Suggestion",
+        themeDark: "Mode sombre",
+        themeLight: "Mode clair",
+        adminLoginBtn: "Connexion Admin",
+        adminLogoutBtn: "Déconnexion Admin",
+        visitorBadge: "👤 Mode Visiteur",
+        visitorDesc: "Les visiteurs peuvent uniquement consulter, télécharger, enregistrer des favoris et demander des fichiers.",
+        adminBadge: "🛡️ Mode Administrateur (Accès complet)",
+        adminDesc: "En tant qu'administrateur, vous pouvez publier/supprimer des fichiers et gérer les demandes.",
+        adminPanelTitle: "Console Admin — Publier et Gérer les Fichiers",
+        adminPanelSubtitle: "Publiez de nouveaux fichiers, supprimez des entrées et gérez les demandes des étudiants.",
+        admTitleLabel: "Titre du fichier",
+        admYearLabel: "Année universitaire",
+        admUrlLabel: "Lien du fichier (Drive / PDF)",
+        admDescLabel: "Brève description",
+        publishBtn: "Publier le fichier",
+        exportCodeBtn: "Exporter le code resourcesData",
+        deleteFileBtn: "Supprimer",
+        promptPasscode: "Entrez le code administrateur :",
+        wrongPasscode: "Code administrateur incorrect.",
+        adminLoggedIn: "Mode administrateur activé.",
+        adminLoggedOut: "Retour au mode visiteur.",
+        filePublished: "Fichier publié avec succès.",
+        fileDeleted: "Fichier supprimé de la bibliothèque.",
+        errAdminFields: "Veuillez remplir tous les champs du fichier.",
+        favBtn: (count) => `Favoris (${count})`,
+        favAllBtn: (count) => `Tout afficher (${count} favoris)`,
+        uniCardTitle: "Université Abdelhamid Ibn Badis — Mostaganem",
+        stickerStudy: "📌 Espace Études",
+        stickerStem: "⚡ Sciences & Ingénierie",
+        heroTitle: "Plateforme de Cours, Examens et Ressources Universitaires",
+        heroDesc: "Un espace numérique dédié aux étudiants de l'Université de Mostaganem pour consulter et télécharger cours, TD/TP et sujets d'examens par filière, niveau, semestre et type.",
+        publishedCount: (n) => `Fichiers publiés : ${n}`,
+        licenceSemesters: "Semestres Licence : L S1 – L S6",
+        masterSemesters: "Semestres Master : M S1 – M S4",
+        searchLabel: "Rechercher par module ou titre",
+        searchPlaceholder: "Rechercher un module, cours ou examen...",
+        specialtyLabel: "Filière / Département",
+        allSpecialties: "Toutes les filières",
+        specElec: "Génie Électrique",
+        specCivil: "Génie Civil",
+        specMech: "Génie Mécanique",
+        specProc: "Génie des Procédés",
+        specST: "Sciences et Technologie (ST)",
+        specArch: "Architecture",
+        levelLabel: "Niveau / Cycle",
+        allLevels: "Tous les niveaux",
+        grpLmd: "Cycle Licence & Master (LMD)",
+        grpIng: "Cycle Ingénieur",
+        lvlL1: "L1 — 1re année Licence",
+        lvlL2: "L2 — 2e année Licence",
+        lvlL3: "L3 — 3e année Licence",
+        lvlM1: "M1 — 1re année Master",
+        lvlM2: "M2 — 2e année Master",
+        lvlIng1: "1re année Ingénieur",
+        lvlIng2: "2e année Ingénieur",
+        lvlIng3: "3e année Ingénieur",
+        lvlIng4: "4e année Ingénieur",
+        lvlIng5: "5e année Ingénieur",
+        semesterLabel: "Semestre",
+        allSemesters: "Tous les semestres",
+        grpLicence: "Semestres Licence",
+        grpMaster: "Semestres Master",
+        typeLabel: "Type de fichier",
+        allTypes: "Tous les types",
+        typeLesson: "Cours",
+        typeExam: "Examen / Contrôle",
+        typeTd: "Travaux Dirigés / Pratiques (TD / TP)",
+        typeSummary: "Résumé / Polycopié",
+        resetBtn: "Réinitialiser",
+        libraryTitle: "Bibliothèque Universitaire — Cours et Examens",
+        libraryBadge: "📚 Index des fichiers",
+        availableZero: "0 fichier disponible actuellement",
+        showingCount: (f, t) => `Affichage de ${f} sur ${t} fichiers`,
+        emptyTitle: "Bibliothèque prête — Aucun fichier publié pour l'instant",
+        emptyDesc: "L'interface est prête. Les cours, TD/TP et examens apparaîtront ici dès leur ajout par l'administrateur, ou vous pouvez demander un fichier ci-dessous.",
+        noMatchTitle: "Aucun résultat trouvé",
+        noMatchDesc: "Essayez de modifier votre recherche ou de réinitialiser les filtres.",
+        savedLabel: "★ Enregistré",
+        saveLabel: "☆ Sauvegarder",
+        specialtyPrefix: "Filière",
+        modulePrefix: "Module",
+        generalLabel: "Général",
+        openFileBtn: "Télécharger / Ouvrir",
+        requestSectionTitle: "Demandes de Fichiers et Suggestions Étudiantes",
+        requestBadge: "✉️ Contact & Contribution",
+        shareSticker: "Partagez votre demande",
+        formTitle: "Formulaire de demande ou contribution",
+        formSubtitle: "Vous cherchez un ancien examen ou un cours, ou avez un lien à partager ? Envoyez-le ici.",
+        reqKindLabel: "Type de demande",
+        kindMissing: "Demande de fichier manquant",
+        kindContribute: "Contribution (fichier / lien)",
+        kindSuggest: "Suggestion d'amélioration",
+        reqModuleLabel: "Nom du module",
+        reqModulePlaceholder: "Ex. : Résistance des matériaux, Machines électriques...",
+        reqDetailsLabel: "Détails de la demande ou lien du fichier (optionnel)",
+        reqDetailsPlaceholder: "Précisez l'examen, l'année universitaire ou collez un lien Google Drive...",
+        submitBtn: "Envoyer la demande",
+        logTitle: "Historique de vos demandes",
+        clearAllBtn: "Tout effacer",
+        logSubtitle: "Vos demandes sont enregistrées localement dans votre navigateur.",
+        noRequests: "Aucune demande enregistrée pour le moment.",
+        deleteBtn: "Supprimer",
+        errMissingFields: "Veuillez saisir le nom du module et les détails de la demande.",
+        msgSentSuccess: "Votre demande a été enregistrée avec succès.",
+        msgCleared: "L'historique des demandes a été effacé.",
+        footerText: "Plateforme étudiante — Université Abdelhamid Ibn Badis (Mostaganem)",
+        locale: "fr-DZ"
+      },
+      en: {
+        pageTitle: "Student Files Platform — Abdelhamid Ibn Badis University",
+        brandName: "Abdelhamid Ibn Badis University",
+        cityBadge: "Mostaganem",
+        navLibrary: "Library",
+        navRequest: "Request / Suggest",
+        themeDark: "Dark Mode",
+        themeLight: "Light Mode",
+        adminLoginBtn: "Admin Login",
+        adminLogoutBtn: "Admin Logout",
+        visitorBadge: "👤 Visitor Mode",
+        visitorDesc: "Visitors can only view, download, save favorites, and request files.",
+        adminBadge: "🛡️ Admin Mode (Full Authority)",
+        adminDesc: "As an admin, you can publish or delete files and manage student requests.",
+        adminPanelTitle: "Admin Console — Publish & Manage Files",
+        adminPanelSubtitle: "Publish new course files, delete entries, and manage student requests.",
+        admTitleLabel: "File Title",
+        admYearLabel: "Academic Year",
+        admUrlLabel: "File URL (Drive / PDF)",
+        admDescLabel: "Short Description",
+        publishBtn: "Publish File",
+        exportCodeBtn: "Export resourcesData Code",
+        deleteFileBtn: "Delete",
+        promptPasscode: "Enter admin passcode to unlock management controls:",
+        wrongPasscode: "Invalid admin passcode.",
+        adminLoggedIn: "Admin mode enabled.",
+        adminLoggedOut: "Returned to visitor mode.",
+        filePublished: "File published to the library.",
+        fileDeleted: "File removed from the library.",
+        errAdminFields: "Please fill out all required file fields.",
+        favBtn: (count) => `Favorites (${count})`,
+        favAllBtn: (count) => `Show All (${count} saved)`,
+        uniCardTitle: "Abdelhamid Ibn Badis University — Mostaganem",
+        stickerStudy: "📌 Study Hub",
+        stickerStem: "⚡ Engineering & Science",
+        heroTitle: "University Lectures, Exams & Course Files Platform",
+        heroDesc: "A digital hub for Abdelhamid Ibn Badis University students to browse and download lectures, tutorials (TD/TP), and past exams by major, level, semester, and file type.",
+        publishedCount: (n) => `Published files: ${n}`,
+        licenceSemesters: "Bachelor Semesters: L S1 – L S6",
+        masterSemesters: "Master Semesters: M S1 – M S4",
+        searchLabel: "Search by module or title",
+        searchPlaceholder: "Search for a module, lecture, or exam...",
+        specialtyLabel: "Major / Department",
+        allSpecialties: "All Majors",
+        specElec: "Electrical Engineering (Génie Électrique)",
+        specCivil: "Civil Engineering (Génie Civil)",
+        specMech: "Mechanical Engineering (Génie Mécanique)",
+        specProc: "Process Engineering (Génie des Procédés)",
+        specST: "Science and Technology (ST)",
+        specArch: "Architecture",
+        levelLabel: "Level / Track",
+        allLevels: "All Levels",
+        grpLmd: "Bachelor & Master Track (LMD)",
+        grpIng: "Engineering Track (Ingénieur)",
+        lvlL1: "L1 — 1st Year Bachelor",
+        lvlL2: "L2 — 2nd Year Bachelor",
+        lvlL3: "L3 — 3rd Year Bachelor",
+        lvlM1: "M1 — 1st Year Master",
+        lvlM2: "M2 — 2nd Year Master",
+        lvlIng1: "1st Year Engineering (Ingénieur)",
+        lvlIng2: "2nd Year Engineering (Ingénieur)",
+        lvlIng3: "3rd Year Engineering (Ingénieur)",
+        lvlIng4: "4th Year Engineering (Ingénieur)",
+        lvlIng5: "5th Year Engineering (Ingénieur)",
+        semesterLabel: "Semester",
+        allSemesters: "All Semesters",
+        grpLicence: "Bachelor Semesters",
+        grpMaster: "Master Semesters",
+        typeLabel: "File Type",
+        allTypes: "All Types",
+        typeLesson: "Lecture (Cours)",
+        typeExam: "Exam / Test",
+        typeTd: "Tutorials & Labs (TD / TP)",
+        typeSummary: "Summary / Handout",
+        resetBtn: "Reset",
+        libraryTitle: "University Library — Lectures & Exams",
+        libraryBadge: "📚 File Directory",
+        availableZero: "0 files available right now",
+        showingCount: (f, t) => `Showing ${f} of ${t} files`,
+        emptyTitle: "Library Ready — No files uploaded yet",
+        emptyDesc: "The platform interface is ready. Lectures, TD/TP sheets, and exams will appear here once added by an admin, or you can request a file below.",
+        noMatchTitle: "No matching results",
+        noMatchDesc: "Try adjusting your search keywords or resetting the filter options.",
+        savedLabel: "★ Saved",
+        saveLabel: "☆ Save",
+        specialtyPrefix: "Major",
+        modulePrefix: "Module",
+        generalLabel: "General",
+        openFileBtn: "Download / Open",
+        requestSectionTitle: "Student File Requests & Suggestions",
+        requestBadge: "✉️ Contact & Contribute",
+        shareSticker: "Share your request",
+        formTitle: "Request or Contribution Form",
+        formSubtitle: "Looking for a past exam or lecture, or have a link to share? Send it here.",
+        reqKindLabel: "Request Type",
+        kindMissing: "Request missing file",
+        kindContribute: "Contribute file / link",
+        kindSuggest: "Platform improvement suggestion",
+        reqModuleLabel: "Module Name",
+        reqModulePlaceholder: "e.g., Strength of Materials, Electrical Machines...",
+        reqDetailsLabel: "Request details or file link (optional)",
+        reqDetailsPlaceholder: "Specify the exam name, academic year, or paste a Google Drive link...",
+        submitBtn: "Submit Request",
+        logTitle: "Your Logged Requests",
+        clearAllBtn: "Clear All",
+        logSubtitle: "Requests you submit are saved locally in your browser.",
+        noRequests: "No requests logged yet.",
+        deleteBtn: "Delete",
+        errMissingFields: "Please enter the module name and request details.",
+        msgSentSuccess: "Your request has been logged successfully.",
+        msgCleared: "Request history cleared.",
+        footerText: "Student Platform — Abdelhamid Ibn Badis University (Mostaganem)",
+        locale: "en-US"
+      }
+    };
+
+    const UMAB_SVG_LOGO =
+      "data:image/svg+xml," +
+      encodeURIComponent(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220">
+          <defs>
+            <linearGradient id="umabGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#1e3a8a"/>
+              <stop offset="55%" stop-color="#7c3aed"/>
+              <stop offset="100%" stop-color="#db2777"/>
+            </linearGradient>
+          </defs>
+          <circle cx="110" cy="110" r="102" fill="#ffffff" stroke="url(#umabGrad)" stroke-width="8"/>
+          <circle cx="110" cy="110" r="88" fill="none" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <polygon points="110,44 162,66 110,88 58,66" fill="url(#umabGrad)"/>
+          <path d="M78,75 v20 c0,10 14,17 32,17 s32,-7 32,-17 V75" fill="none" stroke="#1e3a8a" stroke-width="4" stroke-linecap="round"/>
+          <line x1="158" y1="68" x2="158" y2="96" stroke="#d97706" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cx="158" cy="99" r="4" fill="#d97706"/>
+          <path d="M68,124 h34 a8,8 0 0 1 8,8 v26 a6,6 0 0 0 -6,-6 H68 z" fill="#ede9fe" stroke="#7c3aed" stroke-width="3"/>
+          <path d="M152,124 h-34 a8,8 0 0 0 -8,8 v26 a6,6 0 0 1 6,-6 h36 z" fill="#fce7f3" stroke="#db2777" stroke-width="3"/>
+          <text x="110" y="185" text-anchor="middle" font-family="system-ui, Arial, sans-serif" font-weight="900" font-size="22" fill="#1e3a8a">UMAB</text>
+        </svg>
+      `);
+
+    document.querySelectorAll("img[data-fallback], img[data-fallback-hero]").forEach((img) => {
+      img.addEventListener("error", () => {
+        img.src = UMAB_SVG_LOGO;
+      });
+    });
+
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    const scrollProgress = document.getElementById("scrollProgress");
+    window.addEventListener("scroll", () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const percent = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+      scrollProgress.style.width = `${percent}%`;
+    });
+
+    const LANG_KEY = "ukam_language_mode";
+    let currentLang = localStorage.getItem(LANG_KEY) || "en";
+    if (!TRANSLATIONS[currentLang]) currentLang = "en";
+
+    function t(key, ...args) {
+      const val = TRANSLATIONS[currentLang][key] ?? TRANSLATIONS.en[key];
+      return typeof val === "function" ? val(...args) : val;
+    }
+
+    // إدارة صلاحيات الزائر والمسؤول
+    let isAdmin = sessionStorage.getItem(ADMIN_AUTH_KEY) === "true";
+    const adminAuthBtn = document.getElementById("adminAuthBtn");
+    const adminConsole = document.getElementById("adminConsole");
+    const roleBox = document.getElementById("roleBox");
+    const roleBadge = document.getElementById("roleBadge");
+    const rolePermissionsText = document.getElementById("rolePermissionsText");
+    const adminNotice = document.getElementById("adminNotice");
+    const addResourceForm = document.getElementById("addResourceForm");
+    const adminStatus = document.getElementById("adminStatus");
+    const exportDataBtn = document.getElementById("exportDataBtn");
+    const exportBox = document.getElementById("exportBox");
+
+    function applyRoleState() {
+      document.body.classList.toggle("admin-authenticated", isAdmin);
+      roleBox.classList.toggle("admin-mode", isAdmin);
+      adminConsole.classList.toggle("visible", isAdmin);
+      adminAuthBtn.textContent = isAdmin ? t("adminLogoutBtn") : t("adminLoginBtn");
+      adminAuthBtn.classList.toggle("btn-admin-active", isAdmin);
+      adminAuthBtn.classList.toggle("btn-secondary", !isAdmin);
+      roleBadge.textContent = isAdmin ? t("adminBadge") : t("visitorBadge");
+      rolePermissionsText.textContent = isAdmin ? t("adminDesc") : t("visitorDesc");
+      if (!isAdmin) {
+        exportBox.classList.remove("visible");
+      }
+    }
+
+    adminAuthBtn.addEventListener("click", () => {
+      if (isAdmin) {
+        isAdmin = false;
+        sessionStorage.removeItem(ADMIN_AUTH_KEY);
+        adminNotice.classList.remove("error");
+        adminNotice.textContent = t("adminLoggedOut");
+        applyRoleState();
+        renderResources();
+        renderRequests();
+        return;
+      }
+
+      const entered = prompt(t("promptPasscode"));
+      if (entered === null) return;
+      if (entered.trim() === ADMIN_PASSCODE) {
+        isAdmin = true;
+        sessionStorage.setItem(ADMIN_AUTH_KEY, "true");
+        adminNotice.classList.remove("error");
+        adminNotice.textContent = t("adminLoggedIn");
+        applyRoleState();
+        renderResources();
+        renderRequests();
+      } else {
+        adminNotice.classList.add("error");
+        adminNotice.textContent = t("wrongPasscode");
+      }
+    });
+
+    addResourceForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (!isAdmin) return;
+
+      const title = document.getElementById("admTitle").value.trim();
+      const moduleName = document.getElementById("admModule").value.trim();
+      const specialty = document.getElementById("admSpecialty").value;
+      const level = document.getElementById("admLevel").value;
+      const semester = document.getElementById("admSemester").value;
+      const type = document.getElementById("admType").value;
+      const year = document.getElementById("admYear").value.trim();
+      const url = document.getElementById("admUrl").value.trim();
+      const description = document.getElementById("admDesc").value.trim();
+
+      if (!title || !moduleName || !year || !url || !description) {
+        adminStatus.classList.add("error");
+        adminStatus.textContent = t("errAdminFields");
+        return;
+      }
+
+      adminStatus.classList.remove("error");
+      resourcesData.unshift({
+        id: Date.now().toString(),
+        title,
+        module: moduleName,
+        specialty,
+        level,
+        semester,
+        type,
+        year,
+        url,
+        description
+      });
+
+      saveResources();
+      addResourceForm.reset();
+      document.getElementById("admYear").value = "2025/2026";
+      adminStatus.textContent = t("filePublished");
+      renderResources();
+    });
+
+    exportDataBtn.addEventListener("click", () => {
+      if (!isAdmin) return;
+      exportBox.textContent = `const resourcesData = ${JSON.stringify(resourcesData, null, 2)};`;
+      exportBox.classList.toggle("visible");
+    });
+
+    const THEME_KEY = "ukam_theme_mode";
+    const themeToggle = document.getElementById("themeToggle");
+
+    function applyThemeLabel() {
+      const isDark = document.body.classList.contains("dark");
+      themeToggle.textContent = isDark ? t("themeLight") : t("themeDark");
+    }
+
+    function setTheme(isDark) {
+      document.body.classList.toggle("dark", isDark);
+      applyThemeLabel();
+    }
+
+    setTheme(localStorage.getItem(THEME_KEY) === "dark");
+
+    themeToggle.addEventListener("click", () => {
+      const nextDark = !document.body.classList.contains("dark");
+      localStorage.setItem(THEME_KEY, nextDark ? "dark" : "light");
+      setTheme(nextDark);
+    });
+
+    const FAV_KEY = "ukam_favorite_resources";
+    let favorites = JSON.parse(localStorage.getItem(FAV_KEY) || "[]");
+    let onlyFavorites = false;
+
+    const searchInput = document.getElementById("searchInput");
+    const specialtySelect = document.getElementById("specialtySelect");
+    const levelSelect = document.getElementById("levelSelect");
+    const semesterSelect = document.getElementById("semesterSelect");
+    const typeSelect = document.getElementById("typeSelect");
+    const resetFiltersBtn = document.getElementById("resetFiltersBtn");
+    const favFilterBtn = document.getElementById("favFilterBtn");
+    const cardsGrid = document.getElementById("cardsGrid");
+    const resultsCount = document.getElementById("resultsCount");
+    const totalResourcesPill = document.getElementById("totalResourcesPill");
+
+    function updateFavButtonLabel() {
+      favFilterBtn.textContent = onlyFavorites
+        ? t("favAllBtn", favorites.length)
+        : t("favBtn", favorites.length);
+      favFilterBtn.classList.toggle("btn-primary", onlyFavorites);
+      favFilterBtn.classList.toggle("btn-secondary", !onlyFavorites);
+    }
+
+    function toggleFavorite(id) {
+      if (favorites.includes(id)) {
+        favorites = favorites.filter((item) => item !== id);
+      } else {
+        favorites.push(id);
+      }
+      localStorage.setItem(FAV_KEY, JSON.stringify(favorites));
+      updateFavButtonLabel();
+      renderResources();
+    }
+
+    function deleteResource(id) {
+      if (!isAdmin) return;
+      resourcesData = resourcesData.filter((item) => item.id !== id);
+      saveResources();
+      adminStatus.classList.remove("error");
+      adminStatus.textContent = t("fileDeleted");
+      renderResources();
+    }
+
+    function getTypeBadgeClass(type) {
+      if (type === "امتحان") return "tag exam";
+      if (type === "درس") return "tag lesson";
+      return "tag";
+    }
+
+    function renderResources() {
+      totalResourcesPill.textContent = t("publishedCount", resourcesData.length);
+
+      const query = searchInput.value.trim().toLowerCase();
+      const selectedSpecialty = specialtySelect.value;
+      const selectedLevel = levelSelect.value;
+      const selectedSemester = semesterSelect.value;
+      const selectedType = typeSelect.value;
+
+      const filtered = resourcesData.filter((item) => {
+        const matchesQuery =
+          !query ||
+          item.title.toLowerCase().includes(query) ||
+          item.module.toLowerCase().includes(query) ||
+          item.description.toLowerCase().includes(query);
+
+        const matchesSpecialty =
+          selectedSpecialty === "all" || item.specialty === selectedSpecialty;
+
+        const matchesLevel =
+          selectedLevel === "all" || item.level === selectedLevel;
+
+        const matchesSemester =
+          selectedSemester === "all" || item.semester === selectedSemester;
+
+        const matchesType =
+          selectedType === "all" || item.type === selectedType;
+
+        const matchesFav = !onlyFavorites || favorites.includes(item.id);
+
+        return (
+          matchesQuery &&
+          matchesSpecialty &&
+          matchesLevel &&
+          matchesSemester &&
+          matchesType &&
+          matchesFav
+        );
+      });
+
+      resultsCount.textContent =
+        resourcesData.length === 0
+          ? t("availableZero")
+          : t("showingCount", filtered.length, resourcesData.length);
+
+      cardsGrid.innerHTML = "";
+
+      if (resourcesData.length === 0) {
+        cardsGrid.innerHTML = `
+          <div class="empty-state">
+            <span class="corner-sticker">UMAB</span>
+            <img
+              src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Crect x='22' y='28' width='76' height='64' rx='10' fill='%23ede9fe' stroke='%237c3aed' stroke-width='2.5'/%3E%3Cpath d='M22 44h76' stroke='%237c3aed' stroke-width='2.5'/%3E%3Ccircle cx='60' cy='68' r='11' fill='none' stroke='%23db2777' stroke-width='2.5'/%3E%3C/svg%3E"
+              alt="Library folder"
+            />
+            <h3>${t("emptyTitle")}</h3>
+            <p>${t("emptyDesc")}</p>
+          </div>
+        `;
+        return;
+      }
+
+      if (filtered.length === 0) {
+        cardsGrid.innerHTML = `
+          <div class="empty-state">
+            <h3>${t("noMatchTitle")}</h3>
+            <p>${t("noMatchDesc")}</p>
+          </div>
+        `;
+        return;
+      }
+
+      filtered.forEach((item, index) => {
+        const isFav = favorites.includes(item.id);
+        const card = document.createElement("article");
+        card.className = "resource-card";
+        card.style.animationDelay = `${Math.min(index * 0.06, 0.5)}s`;
+
+        card.innerHTML = `
+          <div>
+            <div class="card-top">
+              <span class="${getTypeBadgeClass(item.type)}">${item.type} • ${item.level} (${item.semester})</span>
+              <button type="button" class="fav-btn ${isFav ? "saved" : ""}" data-fav-id="${item.id}">
+                ${isFav ? t("savedLabel") : t("saveLabel")}
+              </button>
+            </div>
+            <h3 class="resource-title">${item.title}</h3>
+            <div class="resource-meta">${t("specialtyPrefix")}: <strong>${item.specialty || t("generalLabel")}</strong> — ${t("modulePrefix")}: <strong>${item.module}</strong></div>
+            <p class="resource-desc">${item.description}</p>
+          </div>
+          <div class="card-footer">
+            <span class="resource-meta" style="margin:0;">${item.year}</span>
+            <div class="card-footer-actions">
+              <button type="button" class="delete-res-btn" data-del-id="${item.id}">${t("deleteFileBtn")}</button>
+              <a href="${item.url}" class="btn btn-primary btn-sm" target="_blank" rel="noopener noreferrer">${t("openFileBtn")}</a>
+            </div>
+          </div>
+        `;
+
+        card.querySelector("[data-fav-id]").addEventListener("click", () => {
+          toggleFavorite(item.id);
+        });
+
+        card.querySelector("[data-del-id]").addEventListener("click", () => {
+          deleteResource(item.id);
+        });
+
+        cardsGrid.appendChild(card);
+      });
+    }
+
+    const REQUESTS_KEY = "ukam_student_requests_v1";
+    const requestForm = document.getElementById("requestForm");
+    const requestStatus = document.getElementById("requestStatus");
+    const requestsList = document.getElementById("requestsList");
+    const clearRequestsBtn = document.getElementById("clearRequestsBtn");
+
+    let studentRequests = JSON.parse(localStorage.getItem(REQUESTS_KEY) || "[]");
+
+    function saveRequests() {
+      localStorage.setItem(REQUESTS_KEY, JSON.stringify(studentRequests));
+    }
+
+    function renderRequests() {
+      requestsList.innerHTML = "";
+
+      if (studentRequests.length === 0) {
+        const emptyLi = document.createElement("li");
+        emptyLi.className = "request-item";
+        emptyLi.innerHTML = `<p class="request-item-meta">${t("noRequests")}</p>`;
+        requestsList.appendChild(emptyLi);
+        return;
+      }
+
+      studentRequests.forEach((req) => {
+        const li = document.createElement("li");
+        li.className = "request-item";
+
+        const head = document.createElement("div");
+        head.className = "request-item-head";
+
+        const title = document.createElement("span");
+        title.className = "request-item-title";
+        title.textContent = `${req.module} — ${req.specialty} (${req.level} - ${req.semester})`;
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "remove-req-btn";
+        delBtn.textContent = t("deleteBtn");
+        delBtn.addEventListener("click", () => {
+          if (!isAdmin) return;
+          studentRequests = studentRequests.filter((item) => item.id !== req.id);
+          saveRequests();
+          renderRequests();
+        });
+
+        head.append(title, delBtn);
+
+        const meta = document.createElement("div");
+        meta.className = "request-item-meta";
+        meta.textContent = `${req.kind} • ${req.date}`;
+
+        const note = document.createElement("p");
+        note.className = "request-item-note";
+        note.textContent = req.details;
+
+        li.append(head, meta, note);
+        requestsList.appendChild(li);
+      });
+    }
+
+    function applyLanguage(lang) {
+      currentLang = TRANSLATIONS[lang] ? lang : "en";
+      localStorage.setItem(LANG_KEY, currentLang);
+
+      const isRtl = currentLang === "ar";
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = isRtl ? "rtl" : "ltr";
+      document.title = t("pageTitle");
+
+      document.querySelectorAll(".lang-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.lang === currentLang);
+      });
+
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.dataset.i18n;
+        const val = TRANSLATIONS[currentLang][key];
+        if (typeof val === "string") el.textContent = val;
+      });
+
+      document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+        const key = el.dataset.i18nPlaceholder;
+        const val = TRANSLATIONS[currentLang][key];
+        if (typeof val === "string") el.placeholder = val;
+      });
+
+      document.querySelectorAll("[data-i18n-label]").forEach((el) => {
+        const key = el.dataset.i18nLabel;
+        const val = TRANSLATIONS[currentLang][key];
+        if (typeof val === "string") el.label = val;
+      });
+
+      applyThemeLabel();
+      applyRoleState();
+      updateFavButtonLabel();
+      renderResources();
+      renderRequests();
+    }
+
+    document.querySelectorAll(".lang-btn").forEach((btn) => {
+      btn.addEventListener("click", () => applyLanguage(btn.dataset.lang));
+    });
+
+    searchInput.addEventListener("input", renderResources);
+    specialtySelect.addEventListener("change", renderResources);
+    levelSelect.addEventListener("change", renderResources);
+    semesterSelect.addEventListener("change", renderResources);
+    typeSelect.addEventListener("change", renderResources);
+
+    favFilterBtn.addEventListener("click", () => {
+      onlyFavorites = !onlyFavorites;
+      updateFavButtonLabel();
+      renderResources();
+    });
+
+    resetFiltersBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      specialtySelect.value = "all";
+      levelSelect.value = "all";
+      semesterSelect.value = "all";
+      typeSelect.value = "all";
+      onlyFavorites = false;
+      updateFavButtonLabel();
+      renderResources();
+    });
+
+    requestForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const kind = document.getElementById("reqKind").value;
+      const specialty = document.getElementById("reqSpecialty").value;
+      const moduleName = document.getElementById("reqModule").value.trim();
+      const level = document.getElementById("reqLevel").value;
+      const semester = document.getElementById("reqSemester").value;
+      const details = document.getElementById("reqDetails").value.trim();
+
+      if (!moduleName || !details) {
+        requestStatus.classList.add("error");
+        requestStatus.textContent = t("errMissingFields");
+        return;
+      }
+
+      requestStatus.classList.remove("error");
+      studentRequests.unshift({
+        id: Date.now().toString(),
+        kind,
+        specialty,
+        module: moduleName,
+        level,
+        semester,
+        details,
+        date: new Date().toLocaleDateString(t("locale"))
+      });
+
+      saveRequests();
+      renderRequests();
+      requestForm.reset();
+      requestStatus.textContent = t("msgSentSuccess");
+    });
+
+    clearRequestsBtn.addEventListener("click", () => {
+      if (!isAdmin) return;
+      studentRequests = [];
+      saveRequests();
+      renderRequests();
+      requestStatus.classList.remove("error");
+      requestStatus.textContent = t("msgCleared");
+    });
+
+    applyLanguage(currentLang);
+  </script>
+</body>
+</html>
